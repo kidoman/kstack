@@ -56,9 +56,12 @@ mkdir -p ~/.agents/skills && cp -R kstack/skills/* ~/.agents/skills/
 ## Requirements
 
 `pair` needs a way to run another provider's model. I use
-[T3 Code](https://github.com/pingdotgg/t3code), which does this with
-`delegate_task`. Anything else that can run other models as subagents should
-work too, but I haven't tried it.
+[T3 Code](https://github.com/pingdotgg/t3code), and that's what I built it for.
+You can pick any model, watch the two of them talk, and step in.
+
+It also works from plain Claude Code if you have the Codex CLI installed and
+logged in. The other way round, with Codex talking to Claude Code, should work
+too, but I haven't tried it.
 
 ## Thanks
 

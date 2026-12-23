@@ -25,7 +25,8 @@ model they asked for, or there is no other provider, ask what to use instead.
 
 In T3 Code, find models with `orchestrator_capabilities`, start the partner
 with `delegate_task`, and reply in the same thread with `t3_thread_send`.
-Elsewhere, use a native subagent and keep going with the same one.
+Elsewhere, use the other provider's CLI (see "Outside T3 Code"). Native
+subagents usually only get you models from your own provider.
 Never make up the partner's replies.
 
 T3 Code may deliver your follow-ups as a link the partner has to open. Say in
@@ -89,3 +90,28 @@ strongest objection, and what would settle it.
 Start with the answer and the weakest assumption left. End with one or two
 sentences on the pairing: who you paired with, at what effort, whether you both
 gave it a `+1`, and what the discussion changed. Skip the transcript.
+
+## Outside T3 Code
+
+Start the partner from the project folder, then reply in the same session. Write
+each message to a temp file outside the project and pipe it in, so the shell
+doesn't mangle it.
+
+Codex remembers the model, effort and sandbox. The `thread_id` is in the
+`thread.started` line:
+
+```bash
+codex exec -m <model> -c model_reasoning_effort=high -s read-only --json - < brief.md
+codex exec resume <thread_id> --json - < reply.md
+```
+
+Claude Code forgets them, so pass every flag again each time. Without them the
+partner gets all its tools back, including email and other connectors:
+
+```bash
+claude -p --model <model> --effort high --tools "Read,Grep,Glob" --strict-mcp-config --output-format json < brief.md
+claude -p --resume <session_id> --model <model> --effort high --tools "Read,Grep,Glob" --strict-mcp-config --output-format json < reply.md
+```
+
+Codex needs `--skip-git-repo-check` on both commands if the folder isn't a git
+repo. A reply can take several minutes, so don't use a short timeout.

@@ -5,9 +5,11 @@ description: Use when the user invokes /pair or asks to solve a problem with ano
 
 # Pair
 
-Solve the problem together with one other model. The partner is not a
-reviewer. Exchange ideas and challenge each other, the way two extremely
-intelligent humans would, until you can both give the answer a confident `+1`.
+Solve the problem together with one other model. You are equals: neither of you
+leads, and the partner is not a reviewer. You carry the messages because the
+user is talking to you, but your view doesn't count for more. Exchange ideas and
+challenge each other, the way two extremely intelligent humans would, until you
+can both give the answer a confident `+1`.
 
 `/pair` on its own means the current task.
 
@@ -31,21 +33,46 @@ Never make up the partner's replies.
 
 T3 Code may deliver your follow-ups as a link the partner has to open. Say in
 the brief that reading your messages in this thread with `t3_thread_read` is
-allowed and doesn't count as an external action.
+allowed.
+
+## Same tools, same limits
+
+Give the partner the same access you have, never more. In T3 Code, leave
+`runtimeMode` out so it inherits yours. Put these rules in the brief:
+
+- Use any tool you need: files, commands, the web, connectors. If only one of
+  you has a tool, that one runs the check and shares the raw result, not just
+  the conclusion.
+- Whatever needs the user's approval for one of you needs it for both. The
+  partner tells you, and you ask the user. Being asked to pair is not approval
+  to send, deploy or delete anything.
+- Don't change the project during first takes. Run experiments in scratch files
+  or a separate worktree.
+- After that, agree who does each edit or external action before it happens.
+  Only one of you edits a checkout at a time.
 
 ## First takes
 
-1. Before you contact the partner, write down your first take: what you would
-   do, why, what would rule it out, and what you are least sure of.
-2. Check the facts the answer depends on. Then send the partner a brief with
-   the goal, constraints, evidence (marked checked or unchecked), open
-   questions, turn limit, and the "Talk" and "Get to +1" rules below. No
-   secrets.
-3. In the same brief, ask for their first take on those same four points. Say
-   you have one too, but don't hint at what it is. If you already worked out
-   the cause or the answer, leave that out. Tell them not to start subagents,
-   edit files, or take external actions unless you split that work.
-4. Once they reply, share yours without editing it.
+Work in parallel. Don't investigate before you send the brief.
+
+1. Send the brief right away. Include the user's request word for word, minus
+   any secrets, and anything from this conversation the partner needs to
+   understand it: goal, constraints, and facts you already have, marked checked
+   or unchecked. Add the turn limit and the rules in "Same tools, same limits",
+   step 2 below, "Talk" and "Get to +1". If you already suspect a cause or an
+   answer, leave it out and say only that you'll share your own take later.
+   Look something up first only if the brief makes no sense without it or the
+   partner can't get it.
+2. Each of you, separately:
+   - Write a first take before checking anything: what you would do, why, what
+     would rule it out, and what you are least sure of.
+   - Then check the facts it depends on, your own way. Keep the evidence and
+     note what it changed, but don't edit the first take.
+3. The partner replies with its first take and evidence. If that arrives before
+   you finish yours, finish before you read it. If you can't avoid seeing it,
+   say which of your checks came after.
+4. Send your first take, unedited, with your evidence. Compare the two: where
+   you disagree, and what neither of you checked.
 
 ## Talk
 
@@ -54,8 +81,8 @@ allowed and doesn't count as an external action.
 - Respond to what the other model said before adding something new.
 - Build on each other's ideas. Rough ideas are fine, just say if it's a hunch.
 - Disagree plainly. If you change your mind, say what changed it.
-- Use whatever skills and tools you have. Split up the checks and bring back
-  evidence the other model can verify.
+- Split up the checks that are still open and bring back evidence the other
+  model can verify.
 - If you disagree, run the smallest check that would settle it. If you agree
   right away, test the assumption you both rely on most.
 
@@ -69,21 +96,21 @@ would settle it. If the user sets a limit, use that.
 Compare the answer with what the user asked for. Drop any step that delays them
 or needs their input, unless the answer doesn't work without it.
 
-Send the final answer in its own message. Only include what you already
-discussed. If you want to add something, even a fallback or a backup step, talk
-about it first. This message only counts as a turn if it raises a new
-objection. The partner replies with one of:
+Either of you can propose the final answer, in its own message. Only include
+what you already discussed. If you want to add something, even a fallback or a
+backup step, talk about it first. This message only counts as a turn if it
+raises a new objection. Each of you then gives one of:
 
 - `+1`, why, the weakest assumption left, and whether it was checked or only
   argued.
 - An objection, and what would resolve it.
 
-Give your own `+1` or objection the same way. If there is a cheap check for the
-weakest assumption, run it before you finish. If the answer changes, ask for the
-`+1` again.
+If there is a cheap check for the weakest assumption, run it before you finish.
+If the answer changes, you both give the `+1` again.
 
-If you can't agree, don't force it. Give the user your recommendation, the
-strongest objection, and what would settle it.
+If you can't agree, don't force it. Give the user both positions, each with its
+strongest argument, and what would settle it. Say which one is yours, but don't
+present it as the outcome.
 
 ## Tell the user
 
@@ -97,20 +124,29 @@ Start the partner from the project folder, then reply in the same session. Write
 each message to a temp file outside the project and pipe it in, so the shell
 doesn't mangle it.
 
+Start the partner in the background, so you can work on your own first take while
+it runs.
+
+Match the permissions to your own session. The commands below let the partner
+edit the project. If you are read-only, use `-s read-only` for Codex or
+`--permission-mode plan` for Claude Code. Use `-s danger-full-access` or
+`--permission-mode bypassPermissions` only if the user already gave you that
+much access. Neither command can stop to ask the user, so the partner has to
+report anything that was blocked.
+
 Codex remembers the model, effort and sandbox. The `thread_id` is in the
 `thread.started` line:
 
 ```bash
-codex exec -m <model> -c model_reasoning_effort=high -s read-only --json - < brief.md
+codex exec -m <model> -c model_reasoning_effort=high -s workspace-write --json - < brief.md
 codex exec resume <thread_id> --json - < reply.md
 ```
 
-Claude Code forgets them, so pass every flag again each time. Without them the
-partner gets all its tools back, including email and other connectors:
+Claude Code forgets them, so pass every flag again each time:
 
 ```bash
-claude -p --model <model> --effort high --tools "Read,Grep,Glob" --strict-mcp-config --output-format json < brief.md
-claude -p --resume <session_id> --model <model> --effort high --tools "Read,Grep,Glob" --strict-mcp-config --output-format json < reply.md
+claude -p --model <model> --effort high --permission-mode auto --output-format json < brief.md
+claude -p --resume <session_id> --model <model> --effort high --permission-mode auto --output-format json < reply.md
 ```
 
 Codex needs `--skip-git-repo-check` on both commands if the folder isn't a git

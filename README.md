@@ -19,10 +19,13 @@ validate our current testing trajectory with /pair before we go too far down the
 
 In Codex, use `$pair`.
 
-Both models come up with their own answer before seeing each other's. Then
-they talk it out in short messages, check facts, and stop when both can give the
-same answer a confident `+1`. If they can't agree, you get a
-recommendation and the strongest objection to it.
+Neither model leads. Both start at the same time with the same access, and each
+writes its own answer and checks its own facts before seeing the other's. Then
+they talk it out in short messages, split up any open checks, and stop when both
+can give the same answer a confident `+1`. If they can't agree, you get both
+positions and what would settle it.
+
+The partner can do whatever your current session can, including editing files.
 
 If you don't name a model, yours picks its own partner and tells you why.
 
